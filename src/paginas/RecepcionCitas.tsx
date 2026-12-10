@@ -17,6 +17,11 @@ const API = 'http://localhost:8082/api/citas';
 export const RecepcionCitas = () => {
 
   const [citas, setCitas] = useState<Cita[]>([]);
+  const [nombresDuenos, setNombresDuenos] =
+  useState<Record<number, string>>({});
+
+  const [nombresMascotas, setNombresMascotas] =
+  useState<Record<number, string>>({});
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState<number | null>(null);
 
@@ -72,6 +77,62 @@ export const RecepcionCitas = () => {
 
       const datos: Cita[] = await respuesta.json();
       setCitas(datos);
+
+      // Consultar el nombre desde cada microservicio
+      const consultarNombre = async (
+        url: string
+      ): Promise<string | null> => {
+        try {
+          const respuestaNombre = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          });
+
+          if (!respuestaNombre.ok) return null;
+
+          const resultado: { nombre: string } =
+            await respuestaNombre.json();
+
+          return resultado.nombre?.trim() || null;
+
+        } catch {
+          return null;
+        }
+      };
+
+      // Evitar consultar varias veces el mismo ID
+      const idsDuenos = [
+        ...new Set(datos.map(cita => cita.duenoUsuarioId))
+      ];
+
+      const idsMascotas = [
+        ...new Set(datos.map(cita => cita.mascotaId))
+      ];
+
+      const duenos: Record<number, string> = {};
+      const mascotas: Record<number, string> = {};
+
+      await Promise.all([
+        ...idsDuenos.map(async id => {
+          const nombre = await consultarNombre(
+            `http://localhost:8080/api/recepcion/usuarios/${id}`
+          );
+
+          if (nombre) duenos[id] = nombre;
+        }),
+
+        ...idsMascotas.map(async id => {
+          const nombre = await consultarNombre(
+            `http://localhost:8081/api/mascotas/recepcion/${id}`
+          );
+
+          if (nombre) mascotas[id] = nombre;
+        })
+      ]);
+
+      setNombresDuenos(duenos);
+      setNombresMascotas(mascotas);
 
     } catch (err) {
       setError(
@@ -290,11 +351,15 @@ export const RecepcionCitas = () => {
             </div>
 
             <p className="mb-1">
-              <strong>ID dueño:</strong> {cita.duenoUsuarioId}
+              <strong>Dueño:</strong>{' '}
+              {nombresDuenos[cita.duenoUsuarioId] ||
+                `ID ${cita.duenoUsuarioId}`}
             </p>
 
             <p className="mb-1">
-              <strong>ID mascota:</strong> {cita.mascotaId}
+              <strong>Mascota:</strong>{' '}
+              {nombresMascotas[cita.mascotaId] ||
+                `ID ${cita.mascotaId}`}
             </p>
 
             <p className="mb-1">

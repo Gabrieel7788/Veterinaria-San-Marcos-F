@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 interface Mascota {
   id: number;
@@ -18,8 +18,17 @@ interface Cita {
   estado: string;
 }
 
+interface ServicioCatalogo {
+  id: number;
+  nombre: string;
+  precio: number;
+  duracionMinutos: number;
+  activo: boolean;
+}
+
 const API_MASCOTAS = 'http://localhost:8081/api/mascotas';
 const API_CITAS = 'http://localhost:8082/api/citas';
+const API_CATALOGO = 'http://localhost:8083/api/servicios';
 
 export const MisCitas = () => {
 
@@ -28,6 +37,16 @@ export const MisCitas = () => {
 
   const [mascotaId, setMascotaId] = useState('');
   const [servicio, setServicio] = useState('');
+
+  const [parametros] = useSearchParams();
+  const servicioIdDesdeCatalogo = parametros.get('servicioId');
+
+  const [serviciosCatalogo, setServiciosCatalogo] =
+    useState<ServicioCatalogo[]>([]);
+
+  const [cargandoServicios, setCargandoServicios] = useState(true);
+  const [errorServicios, setErrorServicios] = useState('');
+
   const [motivo, setMotivo] = useState('');
   const [fechaHora, setFechaHora] = useState('');
 
@@ -52,6 +71,66 @@ export const MisCitas = () => {
   const [recargaHorarios, setRecargaHorarios] = useState(0);
 
   const token = sessionStorage.getItem('tokenVet');
+
+  const servicioIdSeleccionado =
+  serviciosCatalogo.find(
+    item => item.nombre === servicio
+  )?.id ?? null;
+
+useEffect(() => {
+  const controller = new AbortController();
+
+  const cargarServicios = async () => {
+    try {
+      const respuesta = await fetch(API_CATALOGO, {
+        signal: controller.signal
+      });
+
+      if (!respuesta.ok) {
+        throw new Error('No se pudieron cargar los servicios.');
+      }
+
+      const datos: ServicioCatalogo[] = await respuesta.json();
+
+      if (!Array.isArray(datos)) {
+        throw new Error('Respuesta no valida del catalogo.');
+      }
+
+      if (!controller.signal.aborted) {
+        setServiciosCatalogo(datos);
+      }
+
+    } catch {
+      if (!controller.signal.aborted) {
+        setErrorServicios(
+          'No se pudo conectar con el catalogo de servicios.'
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setCargandoServicios(false);
+      }
+    }
+  };
+
+  void cargarServicios();
+
+  return () => controller.abort();
+}, []);
+
+// Seleccionar automaticamente el servicio de la URL
+useEffect(() => {
+  if (!servicioIdDesdeCatalogo) return;
+
+  const seleccionado = serviciosCatalogo.find(
+    item => String(item.id) === servicioIdDesdeCatalogo
+  );
+
+  if (seleccionado) {
+  setServicio(seleccionado.nombre);
+  setFechaHora('');
+}
+}, [servicioIdDesdeCatalogo, serviciosCatalogo]);
 
   const obtenerDatos = async () => {
     if (!token) {
@@ -105,7 +184,11 @@ export const MisCitas = () => {
   }, []);
 
   useEffect(() => {
-    if (!fechaSeleccionada || !token) {
+    if (
+  !fechaSeleccionada ||
+  !token ||
+  servicioIdSeleccionado === null
+) {
       setHorariosDisponibles([]);
       setErrorHorarios('');
       setCargandoHorarios(false);
@@ -120,8 +203,8 @@ export const MisCitas = () => {
       setHorariosDisponibles([]);
 
       try {
-        const respuesta = await fetch(
-          `${API_CITAS}/horarios-disponibles?fecha=${fechaSeleccionada}`,
+            const respuesta = await fetch(
+              `${API_CITAS}/horarios-disponibles?fecha=${fechaSeleccionada}&servicioId=${servicioIdSeleccionado}`,
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -163,7 +246,9 @@ export const MisCitas = () => {
 
     return () => controller.abort();
 
-  }, [fechaSeleccionada, token, recargaHorarios]);
+  }, [
+  fechaSeleccionada, token, recargaHorarios, servicioIdSeleccionado
+]);
 
 
   const solicitarCita = async (e: FormEvent) => {
@@ -174,12 +259,21 @@ export const MisCitas = () => {
     setError('');
     setMensaje('');
 
-    if (new Date(fechaHora).getTime() <= Date.now()) {
-      setError('Debes seleccionar una fecha futura.');
-      return;
-    }
+  if (new Date(fechaHora).getTime() <= Date.now()) {
+    setError('Debes seleccionar una fecha futura.');
+    return;
+  }
 
-    setGuardando(true);
+  const servicioSeleccionado = serviciosCatalogo.find(
+    item => item.nombre === servicio
+  );
+
+  if (!servicioSeleccionado) {
+    setError('Debes seleccionar un servicio disponible.');
+    return;
+  }
+
+  setGuardando(true);
 
     try {
       const respuesta = await fetch(API_CITAS, {
@@ -190,6 +284,7 @@ export const MisCitas = () => {
         },
         body: JSON.stringify({
           mascotaId: Number(mascotaId),
+          servicioId: servicioSeleccionado.id,
           servicio,
           motivo,
           fechaHora
@@ -424,26 +519,58 @@ const cancelarCita = async (id: number) => {
                   <select
                     className="form-select"
                     value={servicio}
-                    onChange={e => setServicio(e.target.value)}
+                    onChange={e => {
+                      setServicio(e.target.value);
+                      setFechaHora('');
+                    }}
+                    disabled={cargandoServicios || !!errorServicios}
                     required
                   >
-                    <option value="">Seleccionar servicio</option>
-                    <option value="Consulta general">
-                      Consulta general
+                    <option value="">
+                      {cargandoServicios
+                        ? 'Cargando servicios...'
+                        : 'Seleccionar servicio'}
                     </option>
-                    <option value="Vacunación">
-                      Vacunación
-                    </option>
-                    <option value="Desparasitación">
-                      Desparasitación
-                    </option>
-                    <option value="Control de peso">
-                      Control de peso
-                    </option>
-                    <option value="Cirugía menor">
-                      Cirugía menor
-                    </option>
+
+                    {serviciosCatalogo.map(item => (
+                      <option key={item.id} value={item.nombre}>
+                        {item.nombre}
+                      </option>
+                    ))}
                   </select>
+
+                  {errorServicios && (
+                    <p className="text-danger mt-2">
+                      {errorServicios}
+                    </p>
+                  )}
+
+                  {servicioIdDesdeCatalogo &&
+                    !cargandoServicios &&
+                    !errorServicios &&
+                    !serviciosCatalogo.some(
+                      item => String(item.id) === servicioIdDesdeCatalogo
+                    ) && (
+                      <p className="text-warning mt-2">
+                        El servicio seleccionado ya no está disponible.
+                        Puedes elegir otro.
+                      </p>
+                    )}
+
+                  {serviciosCatalogo
+                    .filter(item => item.nombre === servicio)
+                    .map(item => (
+                      <div key={item.id} className="alert alert-info mt-2 mb-0">
+                        <strong>Precio referencial:</strong>{' '}
+                        ${Number(item.precio).toLocaleString('es-CL')}
+                        <br />
+                        <strong>Duración estimada:</strong>{' '}
+                        {item.duracionMinutos} minutos
+                        <div className="small mt-1">
+                          Información referencial. No se realiza ningún cobro.
+                        </div>
+                      </div>
+                    ))}
                 </div>
 
                 <div className="mb-3">
@@ -541,8 +668,12 @@ const cancelarCita = async (id: number) => {
                   type="submit"
                   className="btn btn-primary w-100"
                   disabled={
-                    guardando || cargando ||
-                    mascotas.length === 0
+                    guardando ||
+                    cargando ||
+                    cargandoServicios ||
+                    !!errorServicios ||
+                    mascotas.length === 0 ||
+                    serviciosCatalogo.length === 0
                   }
                 >
                   {guardando

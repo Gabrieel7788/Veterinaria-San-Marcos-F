@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
-import { TablaDatos } from '../componentes/organismos/TablaDatos';
-import { FormularioServicio } from '../componentes/organismos/FormularioServicio';
 import { FormularioCrearUsuario } from '../componentes/organismos/FormularioCrearUsuario';
-import { serviciosIniciales } from '../datos/mockCatalogo';
-import type { Servicio } from '../tipos/catalogo';
+import { AdministracionCatalogo } from '../componentes/organismos/AdministracionCatalogo';
 import { ReportesClinicos } from '../componentes/organismos/ReportesClinicos';
 
 interface Usuario {
@@ -17,9 +14,6 @@ interface Usuario {
 const API_USUARIOS = 'http://localhost:8080/api/admin/usuarios';
 
 export const Admin = () => {
-  // Conservamos la administración de servicios que ya funcionaba.
-  const [servicios, setServicios] = useState<Servicio[]>(serviciosIniciales);
-  const [servicioAEditar, setServicioAEditar] = useState<Servicio | null>(null);
 
   // Administración de usuarios reales en MySQL.
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -40,22 +34,7 @@ export const Admin = () => {
   }
   const esAdministrador = usuarioActual?.rol === 'ADMINISTRADOR';
 
-  const guardarServicio = (servicio: Servicio) => {
-    if (servicioAEditar) {
-      setServicios(anteriores =>
-        anteriores.map(s => s.codigo === servicio.codigo ? servicio : s)
-      );
-      setServicioAEditar(null);
-    } else {
-      setServicios(anteriores => [...anteriores, servicio]);
-    }
-  };
 
-  const eliminarServicio = (codigo: string) => {
-    if (window.confirm('¿Estás seguro de eliminar este registro?')) {
-      setServicios(anteriores => anteriores.filter(s => s.codigo !== codigo));
-    }
-  };
 
   useEffect(() => {
     if (!esAdministrador || pestana !== 'usuarios') return;
@@ -230,21 +209,8 @@ export const Admin = () => {
       </div>
 
       {pestana === 'servicios' && (
-        <div>
-          <h4 className="mb-4">Administración de servicios</h4>
-          <FormularioServicio
-            servicioAEditar={servicioAEditar}
-            alGuardar={guardarServicio}
-            alCancelar={() => setServicioAEditar(null)}
-          />
-          <TablaDatos
-            columnas={['Código', 'Categoría', 'Nombre', 'Precio']}
-            datos={servicios}
-            alEditar={setServicioAEditar}
-            alEliminar={eliminarServicio}
-          />
-        </div>
-      )}
+  <AdministracionCatalogo />
+)}
 
       {pestana === 'usuarios' && (
         <div>
