@@ -125,7 +125,7 @@ export const HistorialMascota = ({ mascotaId }: Props) => {
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
                   <strong className="text-primary">
-                    Atención #{atencion.id}
+                    Atención Nº{atencion.id}
                   </strong>
 
                   <span className="badge bg-secondary">

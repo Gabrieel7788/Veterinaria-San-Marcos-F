@@ -371,7 +371,7 @@ const cancelarCita = async (id: number) => {
   if (!token || cancelandoId !== null) return;
 
   const confirmar = window.confirm(
-    `¿Seguro que deseas cancelar la solicitud #${id}?`
+    `¿Seguro que deseas cancelar la solicitud Nº${id}?`
   );
 
   if (!confirmar) return;
@@ -428,7 +428,7 @@ const cancelarCita = async (id: number) => {
 
   const nombreMascota = (id: number) => {
     return mascotas.find(m => m.id === id)?.nombre
-      || `Mascota #${id}`;
+      || `Mascota Nº${id}`;
   };
 
   const mostrarFecha = (fecha: string) => {
@@ -450,13 +450,13 @@ const cancelarCita = async (id: number) => {
   }
 
   return (
-    <div className="container py-5">
+    <div className="container pt-3 pb-5">
 
-      <h2 className="text-primary text-center fw-bold mb-3">
+      <h2 className="text-primary text-center fw-bold mb-2">
         📅 Mis Citas Veterinarias
       </h2>
 
-      <p className="text-center text-muted mb-5">
+      <p className="text-center text-muted mb-4">
         Solicita una hora para tu mascota y consulta
         el estado de tus citas.
       </p>
@@ -688,7 +688,9 @@ const cancelarCita = async (id: number) => {
 
         <div className="col-12 col-lg-7">
 
-          <h4 className="mb-3">Mis solicitudes</h4>
+          <h4 className="mb-3 text-center fw-semibold text-dark">
+          Mis solicitudes
+          </h4>
 
           {cargando && (
             <p>Cargando citas...</p>
@@ -703,21 +705,24 @@ const cancelarCita = async (id: number) => {
           {citas.map(cita => (
             <div
               key={cita.id}
-              className="card shadow-sm border-0 mb-3"
-            >
-              <div className="card-body">
+              className="card shadow-sm border-0 rounded-3 mb-3">
+              <div className="card-body p-3 p-md-4 text-start">
 
-                <div className="d-flex justify-content-between align-items-center">
-                  <h5 className="text-primary fw-bold">
+            <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
+                  <h5 className="text-primary fw-bold mb-0">
                     {nombreMascota(cita.mascotaId)}
                   </h5>
 
                   <span className={
-                    cita.estado === 'CONFIRMADA'
-                      ? 'badge bg-success'
-                      : cita.estado === 'PENDIENTE'
-                        ? 'badge bg-warning text-dark'
-                        : 'badge bg-secondary'
+                  cita.estado === 'CONFIRMADA'
+                    ? 'badge bg-success'
+                    : cita.estado === 'PENDIENTE'
+                      ? 'badge bg-warning text-dark'
+                      : cita.estado === 'PROPUESTA'
+                        ? 'badge bg-info text-dark'
+                        : cita.estado === 'CANCELADA'
+                          ? 'badge bg-danger'
+                          : 'badge bg-secondary'
                   }>
                     {cita.estado}
                   </span>
@@ -764,7 +769,7 @@ const cancelarCita = async (id: number) => {
               )}
 
                 <p className="mb-0 text-muted">
-                  Solicitud #{cita.id}
+                  Solicitud Nº{cita.id}
                 </p>
 
               {cita.estado === 'PENDIENTE' && (

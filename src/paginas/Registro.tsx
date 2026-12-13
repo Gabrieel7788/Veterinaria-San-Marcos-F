@@ -71,19 +71,27 @@ export const Registro = () => {
       e.apellidos = 'Máximo 100 caracteres.';
     }
 
-    if (!formData.correo) {
+    if (!formData.correo.trim()) {
       e.correo = 'El correo es obligatorio.';
-    } else if (!validarCorreo(formData.correo)) {
+    } else if (formData.correo.length > 100) {
+      e.correo = 'El correo no puede superar los 100 caracteres.';
+    } else if (!validarCorreo(formData.correo.trim())) {
       e.correo = 'Formato de correo inválido.';
     }
 
-    if (formData.password.length < 8) {
+    if (!formData.password.trim()) {
+      e.password = 'La contraseña es obligatoria.';
+    } else if (formData.password.length < 8) {
       e.password = 'La contraseña debe tener al menos 8 caracteres.';
+    } else if (formData.password.length > 64) {
+      e.password = 'La contraseña no puede superar los 64 caracteres.';
     }
 
-    if (formData.password !== formData.confirmarPassword) {
+    if (!formData.confirmarPassword) {
+      e.confirmarPassword = 'Debes confirmar tu contraseña.';
+    } else if (formData.password !== formData.confirmarPassword) {
       e.confirmarPassword = 'Las contraseñas no coinciden.';
-    }
+    }       
 
     if (!formData.region) {
       e.region = 'Debes seleccionar una región.';

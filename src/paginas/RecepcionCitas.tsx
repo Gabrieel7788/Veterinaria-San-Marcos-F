@@ -185,7 +185,7 @@ export const RecepcionCitas = () => {
         );
       }
 
-      setMensaje(`Cita #${id} confirmada correctamente.`);
+      setMensaje(`Cita Nº${id} confirmada correctamente.`);
       await cargarCitas();
 
 
@@ -239,7 +239,7 @@ export const RecepcionCitas = () => {
       }
 
       setMensaje(
-        `Nuevo horario propuesto para la cita #${id}.`
+        `Nuevo horario propuesto para la cita Nº${id}.`
       );
 
       setPropuestaId(null);
@@ -287,7 +287,7 @@ export const RecepcionCitas = () => {
   }
 
   return (
-    <div className="container py-4">
+    <div className="container pt-3 pb-4">
 
       <h2 className="text-primary fw-bold mb-2">
         📅 Gestión de Citas
@@ -337,12 +337,12 @@ export const RecepcionCitas = () => {
           key={cita.id}
           className="card shadow-sm border-0 mb-3"
         >
-          <div className="card-body p-4">
+          <div className="card-body p-3 p-md-4 text-start">
 
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
               <h5 className="fw-bold text-primary mb-0">
-                Solicitud #{cita.id}
+                Solicitud Nº{cita.id}
               </h5>
 
               <span className={`badge ${claseEstado(cita.estado)}`}>
@@ -350,30 +350,45 @@ export const RecepcionCitas = () => {
               </span>
             </div>
 
-            <p className="mb-1">
-              <strong>Dueño:</strong>{' '}
-              {nombresDuenos[cita.duenoUsuarioId] ||
-                `ID ${cita.duenoUsuarioId}`}
-            </p>
+            <div className="row g-2 mb-3">
 
-            <p className="mb-1">
-              <strong>Mascota:</strong>{' '}
-              {nombresMascotas[cita.mascotaId] ||
-                `ID ${cita.mascotaId}`}
-            </p>
+              <div className="col-12 col-md-6">
+                <p className="mb-1">
+                  <strong>Dueño:</strong>{' '}
+                  {nombresDuenos[cita.duenoUsuarioId] ||
+                    `ID ${cita.duenoUsuarioId}`}
+                </p>
+              </div>
 
-            <p className="mb-1">
-              <strong>Servicio:</strong> {cita.servicio}
-            </p>
+              <div className="col-12 col-md-6">
+                <p className="mb-1">
+                  <strong>Mascota:</strong>{' '}
+                  {nombresMascotas[cita.mascotaId] ||
+                    `ID ${cita.mascotaId}`}
+                </p>
+              </div>
 
-            <p className="mb-1">
-              <strong>Fecha solicitada:</strong>{' '}
-              {mostrarFecha(cita.fechaHora)}
-            </p>
+              <div className="col-12 col-md-6">
+                <p className="mb-1">
+                  <strong>Servicio:</strong> {cita.servicio}
+                </p>
+              </div>
 
-            <p className="mb-3">
-              <strong>Motivo:</strong> {cita.motivo}
-            </p>
+              <div className="col-12 col-md-6">
+                <p className="mb-1">
+                  <strong>Fecha solicitada:</strong>{' '}
+                  {mostrarFecha(cita.fechaHora)}
+                </p>
+              </div>
+
+              <div className="col-12">
+                <p className="mb-0">
+                  <strong>Motivo:</strong> {cita.motivo}
+                </p>
+              </div>
+
+            </div>
+
 
             {cita.fechaHoraPropuesta && (
               <div className="alert alert-info">

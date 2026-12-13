@@ -32,13 +32,25 @@ export const Footer = () => {
           <div className="col-12 col-md-4 mb-4">
             <h5 className="text-uppercase fw-bold text-info mb-3">Contacto y Horarios</h5>
             <ul className="list-unstyled small text-light text-opacity-75">
-              <li className="mb-2">📍 Av. Los Leones 1234, Providencia</li>
-              <li className="mb-2">📞 Mesa Central: +56 2 2345 6789</li>
-              <li className="mb-3 text-warning">
-                🚨 <strong>Urgencias 24/7: +56 9 9988 7766</strong>
+              <li className="mb-2">
+                📍 Ubicación de referencia: Rancagua, Chile
               </li>
-              <li className="mt-2">🕒 <strong>Lunes a Viernes:</strong> 09:00 - 20:00 hrs</li>
-              <li>🕒 <strong>Sábados:</strong> 10:00 - 15:00 hrs</li>
+
+              <li className="mb-2">
+                📞 Mesa Central: +56 2 2345 6789
+              </li>
+
+              <li className="mt-2">
+                🕒 <strong>Lunes a viernes:</strong> 09:00 - 18:00 hrs
+              </li>
+
+              <li>
+                🕒 <strong>Sábados y domingos:</strong> Cerrado
+              </li>
+
+              <li className="mt-2 text-info">
+                🚨 Consultas de urgencia durante el horario de atención.
+              </li>
             </ul>
           </div>
 
@@ -53,8 +65,19 @@ export const Footer = () => {
             &copy; {new Date().getFullYear()} Veterinaria San Marcos. Todos los derechos reservados.
           </div>
           <div className="col-md-6 text-center text-md-end small text-light text-opacity-50 mt-2 mt-md-0">
-            <a href="#" className="text-light text-opacity-50 text-decoration-none me-3">Políticas de Privacidad</a>
-            <a href="#" className="text-light text-opacity-50 text-decoration-none">Términos de Servicio</a>
+            <Link
+              to="/contacto"
+              className="text-light text-opacity-50 text-decoration-none me-3"
+            >
+              Contacto
+            </Link>
+
+            <Link
+              to="/nosotros"
+              className="text-light text-opacity-50 text-decoration-none"
+            >
+              Sobre nosotros
+            </Link>
           </div>
         </div>
       </div>

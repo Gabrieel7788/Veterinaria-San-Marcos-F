@@ -254,7 +254,7 @@ export const FichasClinicas = () => {
             <option value="">Seleccionar mascota</option>
             {mascotas.map(m => (
               <option key={m.id} value={m.id}>
-                {m.nombre} - {m.especie} (ID #{m.id})
+                {m.nombre} - {m.especie} (ID Nº{m.id})
               </option>
             ))}
           </select>
@@ -270,13 +270,13 @@ export const FichasClinicas = () => {
       </div>
 
       {mascotaId && (
-        <div className="row g-4">
+        <div className="row g-4 text-start">
           <div className="col-12 col-lg-5">
             <div className="card shadow-sm border-0">
               <div className="card-body p-4">
-                <h4 className="mb-3">
+                <h4 className="mb-3 text-center fw-semibold">
                   {atencionEditandoId !== null
-                    ? `Editar atención #${atencionEditandoId}`
+                    ? `Editar atención Nº${atencionEditandoId}`
                     : 'Registrar atención'}
                 </h4>
 
@@ -371,7 +371,7 @@ export const FichasClinicas = () => {
           </div>
 
           <div className="col-12 col-lg-7">
-            <h4 className="mb-3">Historial clínico</h4>
+            <h4 className="mb-3 text-center fw-semibold">Historial clínico</h4>
             {cargandoHistorial && <p>Cargando historial...</p>}
             {!cargandoHistorial && historial.length === 0 && !error && (
               <div className="alert alert-info">
@@ -384,7 +384,7 @@ export const FichasClinicas = () => {
                 <div className="card-body p-4">
                   <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                     <div>
-                      <h5 className="text-primary mb-1">Atención #{atencion.id}</h5>
+                      <h5 className="text-primary mb-1">Atención Nº{atencion.id}</h5>
                       <span className="text-muted">Fecha: {atencion.fechaAtencion}</span>
                     </div>
                     <button
@@ -412,7 +412,7 @@ export const FichasClinicas = () => {
                     </div>
                   )}
                   <p className="text-muted small mb-0">
-                    Registrado originalmente por usuario #{atencion.registradoPorUsuarioId}
+                    Registrado originalmente por usuario Nº{atencion.registradoPorUsuarioId}
                   </p>
                 </div>
               </div>

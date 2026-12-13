@@ -267,9 +267,13 @@ export const AdministracionCatalogo = () => {
 
   return (
     <div>
-      <h4 className="mb-3">Administración de servicios</h4>
-      <p className="text-muted">
-        Los cambios se guardan en MySQL mediante catalogo-service.
+      <h4 className="text-center fw-semibold mb-2">
+        Administración de servicios
+      </h4>
+
+      <p className="text-muted text-center mb-4">
+        Gestiona los servicios veterinarios, sus precios
+        y su disponibilidad en el catálogo.
       </p>
 
       {error && (
@@ -282,9 +286,9 @@ export const AdministracionCatalogo = () => {
 
       <form
         onSubmit={guardar}
-        className="card border-0 shadow-sm p-4 mb-4"
+        className="card border-0 shadow-sm p-3 p-md-4 mb-4 text-start"
       >
-        <h5 className="mb-3">
+        <h5 className="mb-3 fw-semibold text-primary">
           {editandoId === null ? 'Nuevo servicio' : 'Editar servicio'}
         </h5>
 
@@ -425,7 +429,7 @@ export const AdministracionCatalogo = () => {
       </form>
 
       <div className="table-responsive">
-        <table className="table table-striped align-middle">
+        <table className="table table-striped table-hover align-middle text-start">
           <thead className="table-dark">
             <tr>
               <th>Código</th>

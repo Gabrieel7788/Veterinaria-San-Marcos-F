@@ -7,8 +7,10 @@ export const Nosotros = () => {
         <div className="col-md-6">
           <h2 className="text-primary fw-bold mb-4">Sobre Veterinaria San Marcos</h2>
           <p className="lead">
-            Ubicados en Rancagua, desde 2009 nos dedicamos al cuidado integral de tus mascotas.
-          </p>
+  Veterinaria San Marcos es una clínica orientada al
+  cuidado integral de las mascotas, con ubicación de
+  referencia en Rancagua, Chile.
+</p>
           <p>
             Nuestro equipo está conformado por profesionales apasionados por el bienestar animal. 
             Atendemos perros, gatos y animales exóticos, ofreciendo servicios de consulta general, 

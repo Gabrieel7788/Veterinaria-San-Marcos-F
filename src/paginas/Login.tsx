@@ -146,6 +146,7 @@ export const Login = () => {
               label="Correo electrónico"
               name="correo"
               type="email"
+              autoComplete="username"
               maxLength={100}
               value={formData.correo}
               onChange={manejarCambio}
@@ -156,6 +157,7 @@ export const Login = () => {
               label="Contraseña"
               name="password"
               type="password"
+              autoComplete="current-password"
               value={formData.password}
               onChange={manejarCambio}
               mensajeError={errores.password}

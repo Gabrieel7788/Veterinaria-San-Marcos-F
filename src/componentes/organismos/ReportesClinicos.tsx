@@ -241,7 +241,7 @@ export const ReportesClinicos = () => {
                             {atencion.vacunas || '—'}
                           </td>
                           <td>
-                            Usuario #{atencion.registradoPorUsuarioId}
+                            Usuario Nº{atencion.registradoPorUsuarioId}
                           </td>
                         </tr>
                       ))}

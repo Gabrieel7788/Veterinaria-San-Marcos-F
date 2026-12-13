@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 const API_CATALOGO = 'http://localhost:8083/api/servicios';
 
@@ -21,6 +21,10 @@ export const Catalogo = () => {
   const [servicios, setServicios] = useState<ServicioCatalogo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [parametros] = useSearchParams();
+  const idDestacado = parametros.get('destacado');
+  const [resaltadoId, setResaltadoId] =
+    useState<number | null>(null);
 
   let rol = '';
 
@@ -87,6 +91,39 @@ export const Catalogo = () => {
 
     return () => controller.abort();
   }, []);
+    useEffect(() => {
+  if (cargando || error || !idDestacado) return;
+
+  const id = Number(idDestacado);
+
+  if (
+    !Number.isInteger(id) ||
+    !servicios.some(item => item.id === id)
+  ) {
+    return;
+  }
+
+  const tarjeta = document.getElementById(
+    `servicio-${id}`
+  );
+
+  if (!tarjeta) return;
+
+  setResaltadoId(id);
+
+  tarjeta.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+
+  // Quitar el efecto después de 2,5 segundos
+  const temporizador = window.setTimeout(() => {
+    setResaltadoId(null);
+  }, 2500);
+
+  return () => window.clearTimeout(temporizador);
+
+}, [cargando, error, servicios, idDestacado]);
 
   return (
     <div className="container py-4">
@@ -119,10 +156,25 @@ export const Catalogo = () => {
         {!cargando && !error && servicios.map(servicio => (
 
           <div
-            className="col-12 col-md-6 col-lg-4"
-            key={servicio.id}
-          >
-            <div className="card h-100 shadow-sm border-0 bg-light">
+  id={`servicio-${servicio.id}`}
+  className="col-12 col-md-6 col-lg-4"
+  key={servicio.id}
+>
+  <div
+    className={`card h-100 ${
+      resaltadoId === servicio.id
+        ? 'border border-primary border-2 shadow-lg bg-white'
+        : 'shadow-sm border-0 bg-light'
+    }`}
+    style={{
+      transition:
+        'transform 0.3s ease, box-shadow 0.3s ease',
+      transform:
+        resaltadoId === servicio.id
+          ? 'scale(1.02)'
+          : 'scale(1)'
+    }}
+  >
 
               <div className="card-body d-flex flex-column">
 

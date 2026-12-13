@@ -31,40 +31,47 @@ export const Contacto = () => {
     });
   };
 
-  const validar = () => {
+  
+const validar = () => {
 
-    const e: Record<string, string> = {};
+  const e: Record<string, string> = {};
 
-    if (!formData.nombre) {
-      e.nombre = 'El nombre es obligatorio.';
-    } else if (formData.nombre.length > 100) {
-      e.nombre = 'Máximo 100 caracteres.';
+  const nombre = formData.nombre.trim();
+  const correo = formData.correo.trim();
+  const comentario = formData.comentario.trim();
+
+  if (!nombre) {
+    e.nombre = 'El nombre es obligatorio.';
+  } else if (nombre.length > 100) {
+    e.nombre = 'Máximo 100 caracteres.';
+  }
+
+  // El correo sigue siendo opcional
+  if (correo) {
+    if (correo.length > 100) {
+      e.correo = 'Máximo 100 caracteres.';
+    } else if (!validarCorreo(correo)) {
+      e.correo = 'Formato de correo inválido.';
     }
+  }
 
-    if (formData.correo) {
-      if (formData.correo.length > 100) {
-        e.correo = 'Máximo 100 caracteres.';
-      } else if (!validarCorreo(formData.correo)) {
-        e.correo = 'Formato de correo inválido.';
-      }
-    }
+  if (!comentario) {
+    e.comentario = 'El comentario es obligatorio.';
+  } else if (comentario.length > 500) {
+    e.comentario = 'Máximo 500 caracteres.';
+  }
 
-    if (!formData.comentario) {
-      e.comentario = 'El comentario es obligatorio.';
-    } else if (formData.comentario.length > 500) {
-      e.comentario = 'Máximo 500 caracteres.';
-    }
+  setErrores(e);
+  return Object.keys(e).length === 0;
+};
 
-    setErrores(e);
-    return Object.keys(e).length === 0;
-  };
 
   const manejarEnvio = (e: React.FormEvent) => {
 
     e.preventDefault();
 
     if (validar()) {
-      alert('Mensaje enviado correctamente (Simulado)');
+      alert('Mensaje enviado correctamente');
 
       setFormData({
         nombre: '',
@@ -113,11 +120,15 @@ export const Contacto = () => {
 
               <div className="mb-3">
 
-                <label className="form-label fw-bold">
+                <label
+                  htmlFor="comentario"
+                  className="form-label fw-bold"
+                >
                   Comentario o Mensaje
                 </label>
 
                 <textarea
+                id="comentario"
                   className={`form-control ${
                     errores.comentario
                       ? 'is-invalid'

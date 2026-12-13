@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NotificacionesCampana } from './NotificacionesCampana';
 
 export const Navbar = () => {
   let usuario: { rol: string } | null = null;
@@ -31,7 +32,7 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-primary mb-3 shadow-sm">
       <div className="container">
 
         <Link
@@ -62,13 +63,13 @@ export const Navbar = () => {
           <ul className="navbar-nav me-auto mb-2 mb-lg-0 gap-2">
 
             <li className="nav-item">
-              <Link className="nav-link" to="/catalogo">
+              <Link className="nav-link text-white" to="/catalogo">
                 Catálogo
               </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/novedades">
+              <Link className="nav-link text-white" to="/novedades">
                 Novedades
               </Link>
             </li>
@@ -76,7 +77,7 @@ export const Navbar = () => {
             <li className="nav-item dropdown">
 
               <a
-                className="nav-link dropdown-toggle"
+                className="nav-link dropdown-toggle text-white"
                 href="#"
                 role="button"
                 data-bs-toggle="dropdown"
@@ -108,9 +109,12 @@ export const Navbar = () => {
           </ul>
 
           {/* Cuenta de usuario */}
-          <ul className="navbar-nav ms-auto gap-2">
+          <ul className="navbar-nav ms-auto gap-2 align-items-lg-center">
 
-            {!usuario ? (
+          {/* Notificaciones para dueños de mascotas */}
+          {esCliente && <NotificacionesCampana />}
+
+          {!usuario ? (
 
               <li className="nav-item dropdown">
 
@@ -150,7 +154,7 @@ export const Navbar = () => {
               <li className="nav-item dropdown">
 
                 <a
-                  className="nav-link dropdown-toggle fw-bold"
+                  className="nav-link dropdown-toggle fw-bold text-white"
                   href="#"
                   role="button"
                   data-bs-toggle="dropdown"

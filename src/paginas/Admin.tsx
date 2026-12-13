@@ -174,11 +174,11 @@ export const Admin = () => {
   }
 
   return (
-    <div className="container-fluid py-4">
-      <h2 className="fw-bold text-primary mb-2">Panel de Administración</h2>
-      <p className="text-muted mb-4">Veterinaria San Marcos</p>
+    <div className="container-fluid pt-3 pb-4 text-start">
+      <h2 className="fw-bold text-primary text-center mb-2">Panel de Administración</h2>
+      <p className="text-muted text-center mb-4">Veterinaria San Marcos</p>
 
-      <div className="d-flex flex-wrap gap-2 mb-4">
+      <div className="d-flex flex-wrap justify-content-center gap-2 mb-4">
         <button
           type="button"
           className={`btn ${pestana === 'servicios' ? 'btn-primary' : 'btn-outline-primary'}`}

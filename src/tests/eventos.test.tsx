@@ -45,7 +45,7 @@ test('PRUEBA 14 (Espías): debe mostrar la alerta de éxito con datos válidos',
   fireEvent.change(textareaComentario, { target: { value: 'Consulta sobre mi mascota' } });
   fireEvent.click(botonEnviar);
 
-  expect(spyAlert).toHaveBeenCalledWith('Mensaje enviado correctamente (Simulado)');
+  expect(spyAlert).toHaveBeenCalledWith('Mensaje enviado correctamente');
   spyAlert.mockRestore(); 
 });
 
